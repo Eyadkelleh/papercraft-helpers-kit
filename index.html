@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DM-Deck · Aufgaben-Helfer &amp; Prinzip</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%2349439b'/></svg>" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./node_modules/three/build/three.module.js",
+        "three/addons/": "./node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    @font-face {
+      font-family: "Fira Sans";
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url("./assets/fira-sans-latin-400-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Fira Sans";
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url("./assets/fira-sans-latin-500-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Fira Sans";
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url("./assets/fira-sans-latin-600-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Fira Sans";
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url("./assets/fira-sans-latin-700-normal.woff2") format("woff2");
+    }
+
+    :root {
+      --bg: #fbfbfe;
+      --card: #ffffff;
+      --hairline: #e8e8f1;
+      --text: #2a2b36;
+      --soft: #5c5e6f;
+      --muted: #8b8d9f;
+      --accent: #49439b;
+      --lavender: #eae8f8;
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Fira Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Flagship 16:9 gallery stage (1440x810 exact, zero vertical overflow) */
+    .stage {
+      width: 100%;
+      max-width: 1440px;
+      height: 810px;
+      margin: 0 auto;
+      padding: 34px 76px 32px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-shrink: 0;
+    }
+
+    .head-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      padding: 5px 15px;
+      border-radius: 999px;
+      background: var(--lavender);
+      color: var(--accent);
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    h1 {
+      margin: 9px 0 0;
+      font-size: 40px;
+      line-height: 1.08;
+      font-weight: 700;
+      letter-spacing: -0.028em;
+      color: var(--text);
+    }
+
+    /* Restrained dmTECH top-right pill switcher */
+    .view-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--hairline);
+      box-shadow: 0 3px 12px rgba(34, 32, 74, 0.04);
+      margin-bottom: 3px;
+    }
+
+    .view-pill {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--soft);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease;
+      white-space: nowrap;
+    }
+
+    .view-pill:hover {
+      color: var(--accent);
+      background: #f5f4fc;
+    }
+
+    .view-pill[aria-pressed="true"] {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(73, 67, 155, 0.24);
+    }
+
+    .view-panel {
+      display: none;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .view-panel.is-active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 3x2 Gallery Portrait Tiles (Set 1 & Set 2) */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      margin-top: 22px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .tile {
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      box-shadow: 0 6px 24px rgba(34, 32, 74, 0.045);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 200ms ease,
+                  border-color 180ms ease;
+    }
+
+    .tile:hover {
+      transform: translateY(-3px);
+      border-color: #d6d3eb;
+      box-shadow: 0 14px 36px rgba(42, 38, 92, 0.085);
+    }
+
+    .tile-stage {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 54%, var(--tile-halo, rgba(131,100,201,0.14)) 0%, rgba(255,255,255,0) 68%),
+                  linear-gradient(180deg, #fcfcff 0%, #f6f6fb 100%);
+      border-bottom: 1px solid #f0f0f6;
+    }
+
+    .nod-anchor {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nod-canvas {
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .nod-canvas:active { cursor: grabbing; }
+
+    .tile-info {
+      padding: 15px 22px 17px;
+      background: var(--card);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tile-name {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.15;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .verb-pill {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .tile-tagline {
+      margin: 7px 0 0;
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--soft);
+    }
+
+    /* -------------------------------------------------------------------
+       Flagship Principle & Live Chains View (?view=prinzip)
+       ------------------------------------------------------------------- */
+    .prinzip-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 18px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .principle-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .p-card {
+      background: #ffffff;
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 12px 16px;
+      box-shadow: 0 4px 14px rgba(34, 32, 74, 0.035);
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+
+    .p-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--lavender);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .p-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .p-desc {
+      margin-top: 3px;
+      font-size: 12.5px;
+      line-height: 1.35;
+      color: var(--soft);
+    }
+
+    .chains-list {
+      display: grid;
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .chain-row {
+      background: #ffffff;
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      box-shadow: 0 6px 22px rgba(34, 32, 74, 0.045);
+      padding: 14px 24px;
+      display: grid;
+      grid-template-columns: 236px minmax(0, 1fr);
+      align-items: center;
+      gap: 20px;
+      min-height: 0;
+    }
+
+    .chain-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      border-right: 1px solid #f0f0f6;
+      padding-right: 18px;
+    }
+
+    .chain-instead-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+    }
+
+    .chain-instead-role {
+      font-size: 17px;
+      font-weight: 700;
+      color: #6b6d82;
+      text-decoration: line-through;
+      text-decoration-color: rgba(184, 79, 89, 0.55);
+      text-decoration-thickness: 2px;
+      line-height: 1.2;
+    }
+
+    .chain-context {
+      font-size: 12px;
+      line-height: 1.35;
+      color: var(--muted);
+    }
+
+    .chain-steps {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .chain-node {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px 8px 8px;
+      border-radius: 16px;
+      background: #fafafe;
+      border: 1px solid #ededf6;
+      transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .chain-node:hover {
+      transform: translateY(-2px);
+      border-color: #d4d0ec;
+      box-shadow: 0 8px 20px rgba(42, 38, 92, 0.07);
+    }
+
+    .chain-node-stage {
+      width: 76px;
+      height: 76px;
+      flex-shrink: 0;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 54%, var(--node-halo, rgba(131,100,201,0.14)) 0%, rgba(255,255,255,0) 72%),
+                  #ffffff;
+      border: 1px solid #f0f0f7;
+    }
+
+    .chain-node-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .chain-node-name {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .chain-node-verb {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .chain-node-note {
+      font-size: 11.5px;
+      color: var(--soft);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* Highlighted Human Approval Checkpoint Pill */
+    .chain-human {
+      flex: 0.92;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px 15px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f3f1fd 0%, #fff4f5 100%);
+      border: 1.5px solid #d5cef2;
+      box-shadow: 0 5px 16px rgba(73, 67, 155, 0.08);
+    }
+
+    .human-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 18px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(73, 67, 155, 0.25);
+    }
+
+    .human-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.15;
+    }
+
+    .human-sub {
+      margin-top: 2px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #5b557c;
+      line-height: 1.25;
+    }
+
+    .chain-arrow {
+      flex-shrink: 0;
+      color: #9693b8;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+      user-select: none;
+    }
+
+    /* Whisper-quiet Reduced Motion button */
+    .quiet-utility {
+      position: absolute;
+      right: 76px;
+      bottom: 7px;
+      opacity: 0.42;
+      transition: opacity 160ms ease;
+    }
+
+    .quiet-utility:hover,
+    .quiet-utility:focus-within { opacity: 1; }
+
+    .quiet-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .quiet-btn:hover,
+    .quiet-btn[aria-pressed="true"] {
+      background: #ffffff;
+      border-color: var(--hairline);
+      color: var(--accent);
+    }
+
+    /* Studio Inspector Modal (with 4-field Principle Card) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 27, 48, 0.34);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 40;
+    }
+
+    .modal-backdrop.is-open { display: flex; }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 980px;
+      background: #ffffff;
+      border: 1px solid var(--hairline);
+      border-radius: 26px;
+      box-shadow: 0 32px 84px rgba(28, 26, 62, 0.18);
+      display: grid;
+      grid-template-columns: 420px minmax(0, 1fr);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .modal-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 26px 22px 22px;
+      border-right: 1px solid #f0f0f6;
+      background: radial-gradient(circle at 50% 46%, var(--modal-halo, rgba(131,100,201,0.16)) 0%, rgba(255,255,255,0) 68%),
+                  linear-gradient(180deg, #fcfcff 0%, #f5f5fb 100%);
+    }
+
+    .modal-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 2px 0 14px;
+    }
+
+    .state-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .state-pill {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: #ffffff;
+      color: var(--soft);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+
+    .state-pill:hover {
+      border-color: #cbc8e4;
+      color: var(--accent);
+    }
+
+    .state-pill[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .state-pill.is-poke {
+      border-color: #cbc8e4;
+      color: var(--accent);
+    }
+
+    .state-pill.is-poke:hover {
+      background: var(--lavender);
+    }
+
+    .modal-body {
+      padding: 34px 38px 30px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: #ffffff;
+      color: var(--soft);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: #f5f5fa;
+      color: var(--text);
+    }
+
+    .modal-title {
+      margin: 12px 0 0;
+      font-size: 34px;
+      line-height: 1.08;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+
+    .modal-tagline {
+      margin: 8px 0 0;
+      font-size: 15.5px;
+      line-height: 1.44;
+      color: var(--soft);
+    }
+
+    /* 4-Field Principle Spec Card inside Modal */
+    .spec-grid {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .spec-cell {
+      padding: 11px 12px;
+      border-radius: 13px;
+      background: #f8f8fc;
+      border: 1px solid #eeeef6;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .spec-cell.is-boundary {
+      background: #fdf7f8;
+      border-color: #f3e2e5;
+    }
+
+    .spec-key {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+    }
+
+    .spec-cell.is-boundary .spec-key {
+      color: #a64a55;
+    }
+
+    .spec-val {
+      font-size: 13px;
+      line-height: 1.38;
+      color: var(--text);
+    }
+
+    .ex-label {
+      margin: 20px 0 10px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+    }
+
+    .ex-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ex-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 13px;
+      border-radius: 11px;
+      background: #f9f9fd;
+      border: 1px solid #efeef7;
+      font-size: 14px;
+      line-height: 1.36;
+      color: var(--text);
+    }
+
+    .ex-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" id="stageRoot">
+    <header class="head">
+      <div class="head-left">
+        <span class="eyebrow" id="headEyebrow">DM-Deck · Aufgaben-Helfer</span>
+        <h1 id="headTitle">Sechs Helfer. Ein Blick auf die Aufgabe.</h1>
+      </div>
+      <nav class="view-nav" aria-label="Ansicht wechseln">
+        <button class="view-pill" type="button" data-view="set1" aria-pressed="true">Helfer 1–6</button>
+        <button class="view-pill" type="button" data-view="set2" aria-pressed="false">Helfer 7–12</button>
+        <button class="view-pill" type="button" data-view="prinzip" aria-pressed="false">Prinzip &amp; Ketten</button>
+      </nav>
+    </header>
+
+    <!-- View 1: Set 1 (Helfer 1–6) -->
+    <section class="view-panel is-active" id="panel-set1" aria-label="Helfer 1 bis 6">
+      <div class="grid" id="gridSet1"></div>
+    </section>
+
+    <!-- View 2: Set 2 (Helfer 7–12) -->
+    <section class="view-panel" id="panel-set2" aria-label="Helfer 7 bis 12">
+      <div class="grid" id="gridSet2"></div>
+    </section>
+
+    <!-- View 3: Flagship Principle & Live Chains -->
+    <section class="view-panel" id="panel-prinzip" aria-label="Prinzip und Praxis-Ketten">
+      <div class="prinzip-wrap">
+        <div class="principle-strip" aria-label="4-Felder-Prinzip">
+          <div class="p-card">
+            <span class="p-num">1</span>
+            <div>
+              <div class="p-title">Objekt + 1 Verb</div>
+              <div class="p-desc">Ein greifbares Werkzeug für genau eine wiederkehrende Aufgabe.</div>
+            </div>
+          </div>
+          <div class="p-card">
+            <span class="p-num">2</span>
+            <div>
+              <div class="p-title">Auslöser</div>
+              <div class="p-desc">Startet an einem festen Takt oder klaren Ereignis.</div>
+            </div>
+          </div>
+          <div class="p-card">
+            <span class="p-num">3</span>
+            <div>
+              <div class="p-title">Ergebnis</div>
+              <div class="p-desc">Liefert Entwurf, Prüfliste oder geprüften Stand.</div>
+            </div>
+          </div>
+          <div class="p-card">
+            <span class="p-num">4</span>
+            <div>
+              <div class="p-title">Grenze</div>
+              <div class="p-desc">Stoppt vor Senden, Posten, Zahlen oder Live-Deploy ohne OK.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chains-list" id="chainsList"></div>
+      </div>
+    </section>
+
+    <div class="quiet-utility">
+      <button class="quiet-btn" id="reducedMotionBtn" type="button" aria-pressed="false">Reduced Motion</button>
+    </div>
+  </main>
+
+  <!-- Studio Inspector Modal -->
+  <div class="modal-backdrop" id="inspectorModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-panel">
+      <button class="modal-close" id="modalCloseBtn" type="button" aria-label="Schließen">&times;</button>
+      <div class="modal-stage" id="modalStage">
+        <div class="nod-anchor" id="modalAnchor"></div>
+        <div class="modal-hint">Ziehen zum Drehen · Klicken zum Antippen</div>
+        <div class="state-pills">
+          <button class="state-pill" type="button" data-state="idle" aria-pressed="true">Idle</button>
+          <button class="state-pill" type="button" data-state="thinking" aria-pressed="false">Thinking</button>
+          <button class="state-pill" type="button" data-state="working" aria-pressed="false">Working</button>
+          <button class="state-pill" type="button" data-state="done" aria-pressed="false">Done</button>
+          <button class="state-pill is-poke" type="button" id="modalPokeBtn">Poke</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <span class="verb-pill" id="modalVerb" style="align-self:flex-start;"></span>
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <p class="modal-tagline" id="modalTagline"></p>
+
+        <div class="spec-grid">
+          <div class="spec-cell">
+            <span class="spec-key">Auslöser</span>
+            <span class="spec-val" id="modalTrigger"></span>
+          </div>
+          <div class="spec-cell">
+            <span class="spec-key">Ergebnis</span>
+            <span class="spec-val" id="modalResult"></span>
+          </div>
+          <div class="spec-cell is-boundary">
+            <span class="spec-key">Grenze</span>
+            <span class="spec-val" id="modalBoundary"></span>
+          </div>
+        </div>
+
+        <div class="ex-label">Typische Aufgaben</div>
+        <ul class="ex-list" id="modalExamples"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { HELPERS, PRINCIPLE_CHAINS, getHelperConfig, getHelpersBySet } from "./helpers.config.js";
+    import {
+      mountHelper,
+      mountAllAnchors,
+      isReducedMotion,
+      setReducedMotionOverride,
+      setGlobalPointerLook,
+      resetGlobalPointerLook,
+    } from "./mount-helper.js";
+
+    const stageEl = document.getElementById("stageRoot");
+    const headEyebrowEl = document.getElementById("headEyebrow");
+    const headTitleEl = document.getElementById("headTitle");
+    const viewButtons = [...document.querySelectorAll("[data-view]")];
+    const panels = {
+      set1: document.getElementById("panel-set1"),
+      set2: document.getElementById("panel-set2"),
+      prinzip: document.getElementById("panel-prinzip"),
+    };
+    const gridSet1 = document.getElementById("gridSet1");
+    const gridSet2 = document.getElementById("gridSet2");
+    const chainsList = document.getElementById("chainsList");
+    const reducedBtn = document.getElementById("reducedMotionBtn");
+
+    const modalEl = document.getElementById("inspectorModal");
+    const modalStageEl = document.getElementById("modalStage");
+    const modalAnchorEl = document.getElementById("modalAnchor");
+    const modalVerbEl = document.getElementById("modalVerb");
+    const modalTitleEl = document.getElementById("modalTitle");
+    const modalTaglineEl = document.getElementById("modalTagline");
+    const modalTriggerEl = document.getElementById("modalTrigger");
+    const modalResultEl = document.getElementById("modalResult");
+    const modalBoundaryEl = document.getElementById("modalBoundary");
+    const modalExamplesEl = document.getElementById("modalExamples");
+    const modalCloseBtn = document.getElementById("modalCloseBtn");
+    const modalPokeBtn = document.getElementById("modalPokeBtn");
+    const stateButtons = [...document.querySelectorAll("[data-state]")];
+
+    const VIEW_HEADINGS = {
+      set1: {
+        eyebrow: "DM-Deck · Aufgaben-Helfer (1–6)",
+        title: "Sechs Helfer. Ein Blick auf die Aufgabe.",
+      },
+      set2: {
+        eyebrow: "DM-Deck · Aufgaben-Helfer (7–12)",
+        title: "Sechs weitere Werkzeuge. Klar platzierbar.",
+      },
+      prinzip: {
+        eyebrow: "DM-Deck · Prinzip & Praxis-Ketten",
+        title: "Aufgabe statt Berufsbezeichnung.",
+      },
+    };
+
+    let activeView = null;
+    let activeMounted = null;
+    let activeModalInst = null;
+
+    function buildGalleryTiles(container, helpers) {
+      container.innerHTML = "";
+      helpers.forEach((h, idx) => {
+        const tile = document.createElement("article");
+        tile.className = "tile";
+        tile.dataset.helperId = h.id;
+        tile.innerHTML = `
+          <div class="tile-stage" style="--tile-halo: ${h.halo}">
+            <div class="nod-anchor" data-helper="${h.id}" data-size="204" data-state="idle" data-seed="${(0.19 * (idx + 1)).toFixed(2)}"></div>
+          </div>
+          <div class="tile-info" role="button" tabindex="0" aria-label="${h.name} öffnen">
+            <div class="tile-top">
+              <h2 class="tile-name">${h.name}</h2>
+              <span class="verb-pill" style="background:${h.pillBg};color:${h.pillText}">${h.taskVerb}</span>
+            </div>
+            <p class="tile-tagline">${h.tagline}</p>
+          </div>
+        `;
+        const infoEl = tile.querySelector(".tile-info");
+        infoEl.addEventListener("click", () => openInspector(h));
+        infoEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openInspector(h);
+          }
+        });
+        container.appendChild(tile);
+      });
+    }
+
+    function buildChainsView() {
+      chainsList.innerHTML = "";
+      PRINCIPLE_CHAINS.forEach((chain, cIdx) => {
+        const row = document.createElement("article");
+        row.className = "chain-row";
+
+        const stepsHtml = chain.steps
+          .map((step, sIdx) => {
+            const arrow = sIdx > 0 ? '<span class="chain-arrow" aria-hidden="true">→</span>' : "";
+            if (step.kind === "human") {
+              return `
+                ${arrow}
+                <div class="chain-human" aria-label="Menschliche Freigabe">
+                  <span class="human-badge" aria-hidden="true">✓</span>
+                  <div>
+                    <div class="human-title">${step.label} · ${step.verb}</div>
+                    <div class="human-sub">${step.note}</div>
+                  </div>
+                </div>
+              `;
+            }
+            const h = getHelperConfig(step.helperId);
+            const seed = (0.21 * (cIdx * 4 + sIdx + 1)).toFixed(2);
+            return `
+              ${arrow}
+              <div class="chain-node" data-chain-helper="${h.id}">
+                <div class="chain-node-stage" style="--node-halo: ${h.halo}">
+                  <div class="nod-anchor" data-helper="${h.id}" data-size="74" data-state="idle" data-seed="${seed}"></div>
+                </div>
+                <div class="chain-node-text" role="button" tabindex="0" aria-label="${h.name} Details öffnen">
+                  <span class="chain-node-name">${h.name}</span>
+                  <span class="chain-node-verb" style="background:${h.pillBg};color:${h.pillText}">${h.taskVerb}</span>
+                  <span class="chain-node-note">${step.note}</span>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        row.innerHTML = `
+          <div class="chain-meta">
+            <span class="chain-instead-label">Statt Jobtitel</span>
+            <span class="chain-instead-role">„${chain.insteadOf}“</span>
+            <span class="chain-context">${chain.context}</span>
+          </div>
+          <div class="chain-steps">${stepsHtml}</div>
+        `;
+
+        row.querySelectorAll("[data-chain-helper]").forEach((nodeEl) => {
+          const h = getHelperConfig(nodeEl.dataset.chainHelper);
+          const textEl = nodeEl.querySelector(".chain-node-text");
+          textEl.addEventListener("click", () => openInspector(h));
+          textEl.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openInspector(h);
+            }
+          });
+        });
+
+        chainsList.appendChild(row);
+      });
+    }
+
+    buildGalleryTiles(gridSet1, getHelpersBySet(1));
+    buildGalleryTiles(gridSet2, getHelpersBySet(2));
+    buildChainsView();
+
+    function switchView(viewName, syncUrl = true) {
+      const target = panels[viewName] ? viewName : "set1";
+      if (activeView === target) return;
+
+      if (activeMounted) {
+        activeMounted.destroyAll();
+        activeMounted = null;
+      }
+
+      activeView = target;
+      const meta = VIEW_HEADINGS[target];
+      headEyebrowEl.textContent = meta.eyebrow;
+      headTitleEl.textContent = meta.title;
+
+      viewButtons.forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.view === target));
+      });
+      Object.entries(panels).forEach(([k, el]) => {
+        el.classList.toggle("is-active", k === target);
+      });
+
+      activeMounted = mountAllAnchors(panels[target]);
+
+      if (syncUrl) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("view", target);
+        window.history.replaceState({}, "", url.toString());
+      }
+    }
+
+    viewButtons.forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view, true));
+    });
+
+    stageEl.addEventListener("pointermove", (e) => {
+      setGlobalPointerLook(e.clientX, e.clientY);
+    });
+    stageEl.addEventListener("pointerleave", () => {
+      resetGlobalPointerLook();
+    });
+
+    function setModalState(state) {
+      stateButtons.forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.state === state));
+      });
+      activeModalInst?.setState(state);
+    }
+
+    function openInspector(h) {
+      if (activeModalInst) { activeModalInst.destroy(); activeModalInst = null; }
+      modalStageEl.style.setProperty("--modal-halo", h.halo);
+      modalVerbEl.textContent = h.taskVerb;
+      modalVerbEl.style.background = h.pillBg;
+      modalVerbEl.style.color = h.pillText;
+      modalTitleEl.textContent = h.name;
+      modalTaglineEl.textContent = h.tagline;
+      modalTriggerEl.textContent = h.trigger;
+      modalResultEl.textContent = h.result;
+      modalBoundaryEl.textContent = h.boundary;
+      modalExamplesEl.innerHTML = h.examples
+        .map((ex) => `<li><span class="ex-dot" style="background:${h.accent}"></span><span>${ex}</span></li>`)
+        .join("");
+
+      modalEl.classList.add("is-open");
+      activeModalInst = mountHelper(modalAnchorEl, h.id, {
+        size: 350,
+        seed: 0.35,
+        initialState: "idle",
+      });
+      setModalState("idle");
+    }
+
+    function closeInspector() {
+      modalEl.classList.remove("is-open");
+      if (activeModalInst) { activeModalInst.destroy(); activeModalInst = null; }
+      modalAnchorEl.innerHTML = "";
+    }
+
+    stateButtons.forEach((btn) => btn.addEventListener("click", () => setModalState(btn.dataset.state)));
+    modalPokeBtn.addEventListener("click", () => activeModalInst?.poke());
+    modalCloseBtn.addEventListener("click", closeInspector);
+    modalEl.addEventListener("click", (e) => { if (e.target === modalEl) closeInspector(); });
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape" && modalEl.classList.contains("is-open")) closeInspector(); });
+
+    let reducedOn = isReducedMotion();
+    reducedBtn.setAttribute("aria-pressed", String(reducedOn));
+    reducedBtn.addEventListener("click", () => {
+      reducedOn = !reducedOn;
+      reducedBtn.setAttribute("aria-pressed", String(reducedOn));
+      setReducedMotionOverride(reducedOn);
+    });
+
+    const initialParam = new URLSearchParams(window.location.search).get("view") || "set1";
+    switchView(initialParam, false);
+
+    window.__dmDeckObjects = { openInspector, closeInspector, setModalState, switchView, HELPERS, PRINCIPLE_CHAINS };
+  </script>
+</body>
+</html>

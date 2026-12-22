@@ -1,0 +1,15 @@
+---
+description: Papercraft helpers kit guardrails (3D papercraft task objects, SDF eyes, verification)
+globs:
+alwaysApply: true
+---
+
+Read and follow `AGENTS.md` before changing anything. Non-negotiable rules:
+
+- Build tangible everyday task objects only. No human bodies, faces with mouths, or hands, and no visible job titles. `internalRole` stays in config.
+- Build every mesh with `makePart()`, which means paper shader plus 4-stop `PAPER_RAMPS`. Never use Standard or Phong materials and never add specular.
+- Make eyes only with `createNodEyes` from `nod-eyes.js`: `ink` on light paper, `ivory` on dark indigo, `glow` on dark screens. No outlined googly eyes.
+- Every helper has `taskVerb`, `trigger`, `result`, and `boundary`. A slide chain has ≤4 steps plus a visible Mensch · Freigabe gate. A web page gets 1 anchor per card.
+- Keep the shared WebGL2 renderer, the IntersectionObserver pause, the `prefers-reduced-motion` static fallback, and the `.glb` hook.
+- Import Three via `./node_modules/three/build/three.module.js`. No CDN and no bundler.
+- Nothing is done until `npm run verify` passes (2× DPR, 0 errors, 0 overflow) and you have looked at `tmp/verify/*.png`.
